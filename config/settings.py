@@ -166,6 +166,16 @@ GEMINI_BACKUP_MODEL = os.environ.get("GEMINI_BACKUP_MODEL", "gemini-3.1-flash-li
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
 
 
+# On a live server (DEBUG off), only send cookies over HTTPS.
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
+
+# Where `collectstatic` puts the CSS and JavaScript for the live server
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Behind a host's proxy, the visitor's address arrives in a header instead.
+# Set this only where the host fills it in, such as HTTP_X_REAL_IP.
+CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "REMOTE_ADDR")
+
 # How many AI requests one visitor may make in an hour
 AI_LIMIT_PER_HOUR = int(os.environ.get("AI_LIMIT_PER_HOUR", "25"))
 

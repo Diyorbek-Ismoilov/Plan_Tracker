@@ -35,7 +35,7 @@ class LimitMiddleware:
 
     def __call__(self, request):
         # By network address, because clearing cookies would reset a session.
-        token = visitor.set(request.META.get("REMOTE_ADDR", ""))
+        token = visitor.set(request.META.get(settings.CLIENT_IP_HEADER, ""))
         try:
             return self.get_response(request)
         finally:
