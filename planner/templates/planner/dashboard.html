@@ -1,0 +1,37 @@
+{% extends "planner/base.html" %}
+{% load tr %}
+{% block title %}{% tr "My plans" %} | {% tr "Plan Tracker" %}{% endblock %}
+{% block content %}
+<h1>{% tr "My plans" %}</h1>
+{% if plans %}
+  <p class="lead">
+    {% if streak %}{% tr "{n}-day streak." n=streak %}{% if not done_today %} {% tr "Tick off a task today to keep it going." %}{% endif %}{% else %}{% tr "Tick off a task today to start a streak." %}{% endif %}
+    {% if done_today %}{% tr "Tasks done today: {n}" n=done_today %}{% endif %}
+  </p>
+  <div class="plans">
+    {% for item in plans %}
+      <a class="plan-row" href="{% url 'planner:plan' item.plan.pk %}">
+        <span class="emoji" aria-hidden="true">{{ item.plan.emoji }}</span>
+        <span class="plan-name"><strong>{{ item.plan.title }}</strong><span class="muted">{{ item.plan.subject_name }}</span></span>
+        <span class="plan-stats">{{ item.progress.percent }}%<span class="muted">{% tr "{n}-day streak" n=item.streak %}</span></span>
+        <progress max="100" value="{{ item.progress.percent }}" aria-label="{{ item.plan.subject_name }}"></progress>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+{% if unfinished %}
+  <h2>{% tr "Not set up yet" %}</h2>
+  <ul class="unfinished">
+    {% for plan in unfinished %}
+      <li>
+        <a href="{% url 'planner:setup' plan.pk %}"><span aria-hidden="true">{{ plan.emoji }}</span> {{ plan.subject_name }}</a>
+        <form method="post" action="{% url 'planner:delete' plan.pk %}">{% csrf_token %}<button class="link" aria-label="{% tr "Remove" %} {{ plan.subject_name }}">{% tr "Remove" %}</button></form>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% if not plans and not unfinished %}
+  <p class="lead">{% tr "You don't have any plans yet." %}</p>
+  <a class="button primary" href="{% url 'planner:choose' %}">{% tr "Pick a subject" %}</a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{% load static tr %}<!DOCTYPE html>
+<html lang="{{ language }}" dir="{{ direction }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}{% tr "Plan Tracker" %}{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f0c05a'/><path d='M9 17l5 5 9-12' fill='none' stroke='%2315171c' stroke-width='4'/></svg>">
+  <link rel="stylesheet" href="{% static 'planner/style.css' %}">
+  <script src="{% static 'planner/app.js' %}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'planner:choose' %}">{% tr "Plan Tracker" %}</a>
+    <nav>
+      <a href="{% url 'planner:choose' %}">{% tr "Add subjects" %}</a>
+      <a href="{% url 'planner:dashboard' %}">{% tr "My plans" %}</a>
+      <form method="post" action="{% url 'planner:language' %}" class="language" data-thinking-text="{% tr "Translating the app. This happens once for each language." %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+        <select name="language" aria-label="{% tr "Language" %}">
+          {% for code, name in languages %}<option value="{{ code }}"{% if code == language %} selected{% endif %}>🌐 {{ name }}</option>{% endfor %}
+        </select>
+        <noscript><button class="link">{% tr "Change" %}</button></noscript>
+      </form>
+    </nav>
+  </header>
+  <main>
+    {% for message in messages %}
+      <p class="notice {{ message.tags }}" role="alert">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <dialog id="thinking" aria-labelledby="thinking-text">
+    <span class="spinner" aria-hidden="true"></span>
+    <p id="thinking-text"></p>
+    <p class="muted">{% tr "This can take up to a minute or two. Keep this page open." %}</p>
+  </dialog>
+  {{ js_strings|json_script:"strings" }}
+</body>
+</html>

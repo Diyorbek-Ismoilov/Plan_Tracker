@@ -1,0 +1,16 @@
+{% extends "planner/setup_base.html" %}
+{% load tr %}
+{% block step %}
+<h1>{% tr "Do you already have a plan for this?" %}</h1>
+<form method="post" action="{% url 'planner:setup_choice' plan.pk %}" class="choices">
+  {% csrf_token %}
+  <button class="choice" name="has_plan" value="yes">
+    <strong>{% tr "Yes, I have a plan" %}</strong>
+    <span>{% tr "Write it down and the AI will review it." %}</span>
+  </button>
+  <button class="choice" name="has_plan" value="no" data-thinking="{% tr "Preparing your {subject} questions" subject=plan.subject_name %}">
+    <strong>{% tr "No, build one for me" %}</strong>
+    <span>{% tr "Answer a few short questions and get a day-by-day plan." %}</span>
+  </button>
+</form>
+{% endblock %}

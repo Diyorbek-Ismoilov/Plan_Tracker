@@ -1,0 +1,13 @@
+{% extends "planner/setup_base.html" %}
+{% load tr %}
+{% block step %}
+<h1>{% tr "Write your plan" %}</h1>
+<p class="lead">{% tr "Rough notes are fine. The AI will review it and suggest improvements." %}</p>
+<form method="post" action="{% url 'planner:setup_review' plan.pk %}">
+  {% csrf_token %}
+  <label class="sr-only" for="{{ form.plan_text.id_for_label }}">{% tr "Your plan" %}</label>
+  {{ form.plan_text }}
+  {% for error in form.plan_text.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+  <div class="actions"><button class="primary" data-thinking="{% tr "Reviewing your {subject} plan" subject=plan.subject_name %}">{% tr "Review my plan" %}</button></div>
+</form>
+{% endblock %}

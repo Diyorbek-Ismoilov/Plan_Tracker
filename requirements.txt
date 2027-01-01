@@ -1,0 +1,4 @@
+Django>=6.1,<6.2
+anthropic>=2.25,<3
+python-dotenv>=1.2,<2
+truststore>=0.10

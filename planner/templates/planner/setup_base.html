@@ -1,0 +1,19 @@
+{% extends "planner/base.html" %}
+{% load tr %}
+{% block title %}{% tr "Set up {subject}" subject=plan.subject_name %} | {% tr "Plan Tracker" %}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <p class="subject-tag"><span aria-hidden="true">{{ plan.emoji }}</span> {{ plan.subject_name }}</p>
+  {% block step %}{% endblock %}
+  {% if plan.status != "new" %}
+    <form method="post" action="{% url 'planner:setup_back' plan.pk %}">
+      {% csrf_token %}<button class="link">{% if plan.status == "reviewed" %}{% tr "Edit my plan" %}{% else %}{% tr "Back" %}{% endif %}</button>
+    </form>
+  {% endif %}
+  {% if others %}
+    <p class="others muted">{% tr "Also waiting:" %}
+      {% for other in others %}<a href="{% url 'planner:setup' other.pk %}">{{ other.subject_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+    </p>
+  {% endif %}
+</div>
+{% endblock %}

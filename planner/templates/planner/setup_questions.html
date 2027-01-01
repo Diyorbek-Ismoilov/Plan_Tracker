@@ -1,0 +1,19 @@
+{% extends "planner/setup_base.html" %}
+{% load tr %}
+{% block step %}
+<h1>{% tr "A few quick questions" %}</h1>
+<form method="post" action="{% url 'planner:setup_answers' plan.pk %}">
+  {% csrf_token %}
+  {% for field, options in form.rows %}
+    <div class="question">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      <div class="options">
+        {% for option in options %}<button type="button" class="option" data-fill="{{ field.id_for_label }}">{{ option }}</button>{% endfor %}
+      </div>
+      {{ field }}
+      {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+  {% endfor %}
+  <div class="actions"><button class="primary" data-thinking="{% tr "Building your {subject} plan" subject=plan.subject_name %}">{% tr "Build my plan" %}</button></div>
+</form>
+{% endblock %}

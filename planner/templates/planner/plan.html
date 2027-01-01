@@ -1,0 +1,95 @@
+{% extends "planner/base.html" %}
+{% load tr %}
+{% block title %}{{ plan.title }} | {% tr "Plan Tracker" %}{% endblock %}
+{% block content %}
+{% if next_setup %}
+  <p class="notice">{% tr "Your {subject} plan is ready." subject=plan.subject_name %} <a href="{% url 'planner:setup' next_setup.pk %}">{% tr "Set up {subject} next" subject=next_setup.subject_name %}</a></p>
+{% endif %}
+<p class="subject-tag"><span aria-hidden="true">{{ plan.emoji }}</span> {{ plan.subject_name }}</p>
+<h1>{{ plan.title }}</h1>
+<p class="lead">{{ plan.summary }}</p>
+<section class="tracker" aria-label="{% tr "Your progress" %}">
+  <div class="tracker-numbers" aria-live="polite">
+    <span><strong id="percent">{{ progress.percent }}%</strong> <span class="muted" id="done">{% tr "{done} of {total} tasks" done=progress.done total=progress.total %}</span></span>
+    <span><strong id="streak">{{ streak }}</strong> <span class="muted">{% tr "day streak" %}</span></span>
+  </div>
+  <progress id="progress" max="100" value="{{ progress.percent }}" aria-label="{% tr "Your progress" %}"></progress>
+</section>
+<div class="visuals">
+<figure class="chart-card plant-card">
+  <div id="plant" role="img" data-total="{{ progress.total }}"></div>
+  <figcaption id="plant-words" class="muted" aria-live="polite"></figcaption>
+  <div class="options flower-types" role="group" aria-label="{% tr "Flower type" %}">
+    <button type="button" class="option" data-flower="sunflower">🌻 {% tr "Sunflower" %}</button>
+    <button type="button" class="option" data-flower="tulip">🌷 {% tr "Tulip" %}</button>
+    <button type="button" class="option" data-flower="rose">🌹 {% tr "Rose" %}</button>
+    <button type="button" class="option" data-flower="daisy">🌼 {% tr "Daisy" %}</button>
+    <button type="button" class="option" data-flower="sakura">🌸 {% tr "Sakura" %}</button>
+  </div>
+</figure>
+<figure class="chart-card">
+  <figcaption>
+    <span class="chart-title">{% tr "Your progress" %}</span>
+    <span id="chart-latest" class="muted"></span>
+  </figcaption>
+  <div id="chart" tabindex="0" role="img" aria-label="{% tr "Tasks done over time" %}"></div>
+  <details class="chart-list">
+    <summary class="muted">{% tr "Show as list" %}</summary>
+    <ol id="chart-rows"></ol>
+  </details>
+</figure>
+</div>
+{{ history|json_script:"history" }}
+<p id="toggle-error" class="notice error" role="alert" hidden></p>
+<div class="days" data-csrf="{{ csrf_token }}">
+  {% for column in columns %}<div>
+  {% for day in column %}
+    <details class="day{% if day.done %} is-done{% endif %}"{% if day.number == current %} open{% endif %}>
+      <summary>
+        <span class="day-number">{% tr "Day {n}" n=day.number %}</span>
+        <span class="day-focus">{{ day.focus }}</span>
+        <span class="muted day-minutes">{% tr "{n} min" n=day.minutes %}</span>
+      </summary>
+      <ul>
+        {% for task in day.tasks %}
+          <li>
+            <label class="task">
+              <input type="checkbox" autocomplete="off" data-toggle="{% url 'planner:toggle' task.pk %}"{% if task.completed_on %} checked{% endif %}>
+              <span><span class="task-title">{{ task.title }}</span><span class="task-details">{{ task.details }}</span></span>
+              <span class="muted task-minutes">{% tr "{n} min" n=task.minutes %}</span>
+            </label>
+            {% with query=plan.title|add:" "|add:task.title %}
+              <a class="watch" href="https://www.youtube.com/results?search_query={{ query|urlencode }}{% if plan.is_gym %}%20for%20men{% endif %}" target="_blank" rel="noopener noreferrer"{% if in_app_videos %} data-video="{% url 'planner:video' task.pk %}"{% endif %}>▶ {% tr "Watch videos" %}</a>
+            {% endwith %}
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="day-story" data-url="{% url 'planner:day_story' plan.pk day.number %}">
+        <button type="button" class="secondary">📖 {% tr "Story and flashcards" %}</button>
+      </div>
+      <div class="day-check" data-url="{% url 'planner:day_check' plan.pk day.number %}">
+        <button type="button" class="secondary">🧠 {% tr "Check what you learned" %}</button>
+      </div>
+    </details>
+  {% endfor %}
+  </div>{% endfor %}
+</div>
+<form method="post" action="{% url 'planner:delete' plan.pk %}" data-confirm="{% tr "Delete this plan and its progress?" %}">
+  {% csrf_token %}<button class="link danger">{% tr "Delete plan" %}</button>
+</form>
+
+<button type="button" id="tutor-open" class="primary tutor-open" aria-controls="tutor" aria-expanded="false">💬 {% tr "Ask your tutor" %}</button>
+<section id="tutor" class="tutor" aria-label="{% tr "AI tutor" %}" data-url="{% url 'planner:tutor' plan.pk %}" hidden>
+  <header>
+    <strong>🎓 {% tr "Your {subject} tutor" subject=plan.subject_name %}</strong>
+    <button type="button" id="tutor-close" class="link" aria-label="{% tr "Close" %}">✕</button>
+  </header>
+  <div id="tutor-log" role="log" aria-live="polite">
+    <p class="bubble tutor-said">{% tr "Hi! Ask me anything about your {subject} plan." subject=plan.subject_name %}</p>
+  </div>
+  <form id="tutor-form">
+    <input type="text" id="tutor-input" maxlength="1000" autocomplete="off" aria-label="{% tr "Your question" %}" placeholder="{% tr "Type your question…" %}">
+    <button class="primary">{% tr "Send" %}</button>
+  </form>
+</section>
+{% endblock %}

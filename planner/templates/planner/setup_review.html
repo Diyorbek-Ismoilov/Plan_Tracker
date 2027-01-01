@@ -1,0 +1,18 @@
+{% extends "planner/setup_base.html" %}
+{% load tr %}
+{% block step %}
+<h1>{% tr "Your plan, reviewed" %}</h1>
+<p class="lead">{{ plan.review.summary }}</p>
+<h2>{% tr "What works" %}</h2>
+<ul class="strengths">{% for item in plan.review.strengths %}<li>{{ item }}</li>{% endfor %}</ul>
+<h2>{% tr "Suggested improvements" %}</h2>
+<ol class="suggestions">
+  {% for item in plan.review.suggestions %}<li><strong>{{ item.title }}</strong><p>{{ item.explanation }}</p></li>{% endfor %}
+</ol>
+<details class="original"><summary>{% tr "What you wrote" %}</summary><p>{{ plan.original_text|linebreaksbr }}</p></details>
+<form method="post" action="{% url 'planner:setup_accept' plan.pk %}" class="actions">
+  {% csrf_token %}
+  <button class="primary" name="version" value="improved" data-thinking="{% tr "Adding the improvements and building your daily tasks" %}">{% tr "Use the improvements" %}</button>
+  <button class="secondary" name="version" value="original" data-thinking="{% tr "Turning your plan into daily tasks" %}">{% tr "Keep my plan as it is" %}</button>
+</form>
+{% endblock %}

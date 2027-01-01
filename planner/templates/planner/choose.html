@@ -1,0 +1,26 @@
+{% extends "planner/base.html" %}
+{% load tr %}
+{% block content %}
+<h1>{% tr "What do you want to learn?" %}</h1>
+<p class="lead">{% tr "Pick as many as you like. You'll set up a plan for each one." %}</p>
+<form method="post">
+  {% csrf_token %}
+  {% for error in form.subjects.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+  <fieldset class="subjects">
+    <legend class="sr-only">{% tr "Subjects" %}</legend>
+    {% for slug, name, emoji in subjects %}
+      <label class="subject">
+        <input type="checkbox" name="subjects" value="{{ slug }}"{% if slug in selected %} checked{% endif %}>
+        <span class="emoji" aria-hidden="true">{{ emoji }}</span>
+        <span>{{ name }}</span>
+      </label>
+    {% endfor %}
+  </fieldset>
+  <div class="other-subject">
+    <label for="other"><span aria-hidden="true">✨</span> {% tr "Something else" %}</label>
+    <input type="text" id="other" name="other" maxlength="60" value="{{ other }}" placeholder="{% tr "Type what you want to learn, for example: Japanese" %}">
+    {% for error in form.other.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+  </div>
+  <div class="actions"><button class="primary">{% tr "Continue" %}</button></div>
+</form>
+{% endblock %}
